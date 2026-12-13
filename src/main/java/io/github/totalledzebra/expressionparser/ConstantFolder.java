@@ -1,5 +1,6 @@
 package io.github.totalledzebra.expressionparser;
 
+import ch.obermuhlner.math.big.BigDecimalMath;
 import io.github.totalledzebra.expressionparser.function.ParserFunction;
 import io.github.totalledzebra.expressionparser.instruction.ConstOperand;
 import io.github.totalledzebra.expressionparser.instruction.Instruction;
@@ -16,6 +17,7 @@ import java.util.Map;
 
 public class ConstantFolder {
 
+    // Folding algorithm was mostly written by Google Gemini
     public static Instructions fold(Instructions instructions, int precision) {
         Instructions optimized = new Instructions();
         Deque<Instruction> stack = new ArrayDeque<>();
@@ -89,7 +91,6 @@ public class ConstantFolder {
     }
 
     private static ParserFunction extractFunction(Instruction inst) {
-        // Assuming function operands can be extracted similarly or via casting
         Object operand = inst.operand;
         try {
             return (ParserFunction) operand.getClass().getMethod("get").invoke(operand);
@@ -128,10 +129,10 @@ public class ConstantFolder {
             case MUL -> args[0].multiply(args[1], mc);
             case DIV -> args[0].divide(args[1], mc);
             case MOD -> args[0].remainder(args[1], mc);
-            case POW -> ch.obermuhlner.math.big.BigDecimalMath.pow(args[0], args[1], mc);
+            case POW -> BigDecimalMath.pow(args[0], args[1], mc);
             case NEG -> args[0].negate();
             case NOT -> args[0].equals(BigDecimal.ZERO) ? BigDecimal.ONE : BigDecimal.ZERO;
-            case FACT -> ch.obermuhlner.math.big.BigDecimalMath.factorial(args[0], mc);
+            case FACT -> BigDecimalMath.factorial(args[0], mc);
             case EQUALS -> args[0].compareTo(args[1]) == 0 ? BigDecimal.ONE : BigDecimal.ZERO;
             case EQUALS_NOT -> args[0].compareTo(args[1]) != 0 ? BigDecimal.ONE : BigDecimal.ZERO;
             case LESS_THAN -> args[0].compareTo(args[1]) < 0 ? BigDecimal.ONE : BigDecimal.ZERO;

@@ -39,14 +39,11 @@ public class Main {
             }
             long end2 = System.currentTimeMillis();
 
+            // Times on my computer were 362ms and 118ms, so it is slower than native code,
+            // but more than good enough for some real-time things.
+            // With certain expressions the difference may be smaller (or larger)
             System.out.println("Time: " + (end - start) + " ms");
             System.out.println("Time: " + (end2 - start2) + " ms");
-
-
-
-            for (Instruction inst : calc.getInstructions()) {
-                System.out.println(inst);
-            }
 
         } catch (Exception e) {
             e.printStackTrace();
